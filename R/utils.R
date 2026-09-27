@@ -278,32 +278,68 @@ ge_mixture_vec <- function(s, v, rho, c) {
 #' @export
 ge_boundary <- function(v, alpha, rho, c, s_lo = -10, s_hi = 500) {
   stopifnot(alpha > 0, alpha < 1, rho > 0, c > 0)
+
   target <- 1 / alpha
+  c_sq <- c^2
+  a <- rho / c_sq
+  log_xmax <- log(.Machine$double.xmax)
+
+  log_norm_const <- a * log(a) -
+    lgamma(a) -
+    log(stats::pgamma(a, shape = a, rate = 1))
 
   vapply(v, function(vi) {
-    # Check if m(s_hi, vi) > target; if not, expand s_hi
-    m_hi <- ge_mixture(s_hi, vi, rho, c)
+    shape2 <- vi / c_sq + a
+
+    ge_value <- function(s) {
+      x <- (c * s + vi + rho) / c_sq
+
+      if (x <= 0) {
+        return(.Machine$double.eps)
+      }
+
+      log_m <- log_norm_const +
+        lgamma(shape2) +
+        log(stats::pgamma(x, shape = shape2, rate = 1)) -
+        shape2 * log(x) +
+        (c * s + vi) / c_sq
+
+      if (is.nan(log_m)) {
+        return(NaN)
+      }
+
+      if (log_m > log_xmax) {
+        return(.Machine$double.xmax)
+      }
+
+      exp(log_m)
+    }
+
+    s_hi_i <- s_hi
+    m_hi <- ge_value(s_hi_i)
+
     if (is.nan(m_hi) || m_hi < target) {
-      # Try extending upper bound
-      s_hi_try <- s_hi * 2
-      m_hi_try <- ge_mixture(s_hi_try, vi, rho, c)
+      s_hi_try <- s_hi_i * 2
+      m_hi_try <- ge_value(s_hi_try)
+
       if (!is.nan(m_hi_try) && m_hi_try >= target) {
-        s_hi <- s_hi_try
+        s_hi_i <- s_hi_try
       } else {
         warning(
           "ge_boundary: upper search bound may be too small at v = ", vi,
-          ". Returning s_hi = ", s_hi, "."
+          ". Returning s_hi = ", s_hi_i, "."
         )
-        return(s_hi)
+
+        return(s_hi_i)
       }
     }
 
     tryCatch(
       uniroot(
-        function(s) ge_mixture(s, vi, rho, c) - target,
-        lower  = s_lo,
-        upper  = s_hi,
-        tol    = 1e-8
+        function(s) ge_value(s) - target,
+        lower = s_lo,
+        upper = s_hi_i,
+        tol = 1e-8
       )$root,
       error = function(e) {
         warning("ge_boundary: uniroot failed at v = ", vi, ": ", e$message)

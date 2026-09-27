@@ -39,6 +39,21 @@ bibentry(
 
 bibentry(
   bibtype = "Article",
+  title   = "Estimating means of bounded random variables by betting",
+  author  = c(
+    person("Ian", "Waudby-Smith"),
+    person("Aaditya", "Ramdas")
+  ),
+  journal = "Journal of the Royal Statistical Society Series B: Statistical Methodology",
+  year    = "2024",
+  volume  = "86",
+  number  = "1",
+  pages   = "1--27",
+  doi     = "10.1093/jrsssb/qkad009"
+)
+
+bibentry(
+  bibtype = "Article",
   title   = "Time-uniform, nonparametric, nonasymptotic confidence sequences",
   author  = c(
     person("Steven R.", "Howard"),

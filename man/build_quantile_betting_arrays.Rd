@@ -13,7 +13,9 @@ build_quantile_betting_arrays(forecasts, scores, tau, eps = 1e-08)
 
 \item{tau}{Numeric scalar in \verb{(0, 1)}. The quantile level.}
 
-\item{eps}{Numeric. Safeguard against division by zero. Default: \code{1e-8}.}
+\item{eps}{Positive numeric scalar. Used both as the denominator safeguard
+in \code{\link[=lambda_betting_quantile]{lambda_betting_quantile()}} and as the minimum predictable bound
+returned in \code{c_array}. Default: \code{1e-8}.}
 }
 \value{
 A list containing two \eqn{T \times m \times m} numeric arrays: \code{c_array}

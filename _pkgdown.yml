@@ -11,14 +11,13 @@ reference:
   - title: Main workflows
     contents:
       - compare_forecasts
-      - compare_multiple_forecasts
+      - smcs_compare
 
   - title: Sequential Model Confidence Sets (SMCS)
     contents:
       - smcs_strong
       - smcs_weak
       - vovk_wang_merge
-      - build_quantile_betting_arrays
 
   - title: Confidence sequences
     contents:
@@ -30,11 +29,19 @@ reference:
     contents:
       - eprocess
       - eprocess_betting
-      - lambda_betting_quantile
       - eprocess_lag
       - eprocess_predictable
       - eprocess_rejections
       - predictable_rejections
+
+  - title: Adaptive betting
+    contents:
+      - build_quantile_betting_arrays
+      - build_agrapa_betting_array
+      - build_ons_betting_array
+      - lambda_betting_quantile
+      - lambda_betting_agrapa
+      - lambda_betting_ons
 
   - title: Scoring rules
     contents:

@@ -7,9 +7,12 @@
 #
 # Implements:
 #   vovk_wang_merge()               — Accelerated O(m log m) closed-testing e-value merge
-#   smcs_strong()                   — SMCS under the strong null via closure principle
+#   smcs_strong()                   — SMCS under the strong and uniformly weak nulls via
+#                                     closure principle
 #   smcs_weak()                     — SMCS under the weak null via joint confidence sequences
-#   build_quantile_betting_arrays() — Internal 3D array builder for adaptive betting
+#   build_quantile_betting_arrays() — 3D array builder for quantile betting
+#   build_agrapa_betting_array()    — 3D array builder for aGRAPA Betting
+#   build_ons_betting_array()       — 3D array builder for ONS-m Betting
 #
 # By convention, the SMCS maintains a running intersection over time: once a
 # model is excluded at time t, it remains excluded for all T > t.
@@ -17,6 +20,7 @@
 # References:
 #   A26   Arnold et al. (2026), J R Stat Soc B 88, qkag066
 #   VW21  Vovk & Wang (2021), Annals of Statistics 49(3), 1736-1754
+#   WSR24  Waudby-Smith & Ramdas (2024), J R Stat Soc B 86(1), 1-27
 # =============================================================================
 
 #' Arithmetic-mean closed-testing e-value merge
@@ -283,7 +287,9 @@ smcs_weak <- function(scores, alpha = 0.05,
 #' @param forecasts A \eqn{T \times m} matrix of raw quantile forecasts.
 #' @param scores A \eqn{T \times m} matrix of positively-oriented tick-loss scores.
 #' @param tau Numeric scalar in `(0, 1)`. The quantile level.
-#' @param eps Numeric. Safeguard against division by zero. Default: `1e-8`.
+#' @param eps Positive numeric scalar. Used both as the denominator safeguard
+#'   in [lambda_betting_quantile()] and as the minimum predictable bound
+#'   returned in `c_array`. Default: `1e-8`.
 #'
 #' @return A list containing two \eqn{T \times m \times m} numeric arrays: `c_array`
 #'   and `lambda_array`.
@@ -300,6 +306,9 @@ smcs_weak <- function(scores, alpha = 0.05,
 #'
 #' @export
 build_quantile_betting_arrays <- function(forecasts, scores, tau, eps = 1e-8) {
+  if (!is.numeric(eps) || length(eps) != 1L || !is.finite(eps) || eps <= 0) {
+    stop("eps must be a finite positive scalar.", call. = FALSE)
+  }
   Tt <- nrow(forecasts)
   m <- ncol(forecasts)
 
@@ -322,9 +331,136 @@ build_quantile_betting_arrays <- function(forecasts, scores, tau, eps = 1e-8) {
         eps = eps
       )
 
-      c_array[, i, j] <- bnds$c_t
-      lambda_array[, i, j] <- bnds$lambda_t
+      # `eps` is both the lambda denominator safeguard and the bound floor.
+      c_safe <- pmax(bnds$c_t, eps)
+
+      c_array[, i, j] <- c_safe
+      lambda_array[, i, j] <- pmin(bnds$lambda_t, 1 / c_safe)
     }
   }
   list(c_array = c_array, lambda_array = lambda_array)
+}
+
+#' Build 3D Parameter Array for aGRAPA Betting
+#'
+#' Pre-computes the dynamic, pair-specific betting fractions required to
+#' evaluate the Sequential Model Confidence Set under the strong null
+#' hypothesis, using the aGRAPA algorithm.
+#'
+#' @param scores A \eqn{T \times m} matrix of positively-oriented scores.
+#' @param c_mat A numeric scalar, an \eqn{m \times m} matrix, or a
+#'   \eqn{T \times m \times m} array of predictable bounds (matching the
+#'   `c_param` argument of [smcs_strong()]).
+#' @param period Integer. If greater than 1, uses the periodic betting variant
+#'   of aGRAPA, which updates the betting fraction only every `period` time steps.
+#' @param ... Additional arguments passed to [lambda_betting_agrapa()] (e.g.,
+#'   `kappa`, `prior_mean`, `prior_variance`, `fake_obs`).
+#'
+#' @return A \eqn{T \times m \times m} numeric array of predictable betting
+#'   fractions, suitable for passing to the `lambda_param` argument of
+#'   [smcs_strong()].
+#'
+#' @seealso [lambda_betting_agrapa()], [eprocess_betting()], [smcs_strong()]
+#'
+#' @examples
+#' set.seed(42)
+#' y <- rbinom(50, 1, 0.5)
+#' forecasts <- matrix(runif(150), nrow = 50, ncol = 3)
+#' scores <- matrix(0, nrow = 50, ncol = 3)
+#' for (i in 1:3) scores[, i] <- brier_score(forecasts[, i], y)
+#'
+#' # For Brier scores, differences are bounded in [-1, 1], so c = 2
+#' lam_array <- build_agrapa_betting_array(scores, c_mat = 2)
+#' dim(lam_array) # 50 x 3 x 3
+#'
+#' @export
+build_agrapa_betting_array <- function(scores, c_mat, period = 1, ...) {
+  Tt <- nrow(scores)
+  m <- ncol(scores)
+  lambda_array <- array(0, dim = c(Tt, m, m))
+
+  for (i in seq_len(m)) {
+    for (j in seq_len(m)) {
+      if (i == j) next
+
+      xs_j_beats_i <- scores[, j] - scores[, i]
+      c_ij <- .slice_param(c_mat, Tt, i, j)
+
+      if (period > 1) {
+        lambda_array[, i, j] <- lambda_betting_periodic(
+          xs = xs_j_beats_i, c = c_ij, period = period,
+          base_fun = lambda_betting_agrapa, ...
+        )
+      } else {
+        lambda_array[, i, j] <- lambda_betting_agrapa(
+          xs = xs_j_beats_i, c = c_ij, ...
+        )
+      }
+    }
+  }
+  lambda_array
+}
+
+#' Build 3D Parameter Array for ONS-m Betting
+#'
+#' Pre-computes the dynamic, pair-specific betting fractions required to
+#' evaluate the Sequential Model Confidence Set under the strong null
+#' hypothesis, using the Online Newton Step (ONS-m) algorithm.
+#'
+#' @param scores A \eqn{T \times m} matrix of positively-oriented scores.
+#' @param c_mat A numeric scalar, an \eqn{m \times m} matrix, or a
+#'   \eqn{T \times m \times m} array of predictable bounds (matching the
+#'   `c_param` argument of [smcs_strong()]).
+#' @param period Integer. If greater than 1, uses the periodic betting variant
+#'   of ONS-m, which updates the betting fraction only every `period` time steps.
+#' @param ... Additional arguments passed to [lambda_betting_ons()] (e.g.,
+#'   `eta`).
+#'
+#' @return A \eqn{T \times m \times m} numeric array of predictable betting
+#'   fractions, suitable for passing to the `lambda_param` argument of
+#'   [smcs_strong()].
+#'
+#' @seealso [lambda_betting_ons()], [eprocess_betting()], [smcs_strong()]
+#'
+#' @examples
+#' set.seed(43)
+#' y <- rbinom(50, 1, 0.5)
+#' forecasts <- matrix(runif(150), nrow = 50, ncol = 3)
+#' scores <- matrix(0, nrow = 50, ncol = 3)
+#' for (i in 1:3) scores[, i] <- brier_score(forecasts[, i], y)
+#'
+#' # For Brier scores, differences are bounded in [-1, 1], so c = 2
+#' lam_array <- build_ons_betting_array(scores, c_mat = 2)
+#' dim(lam_array) # 50 x 3 x 3
+#'
+#' @export
+build_ons_betting_array <- function(scores, c_mat, period = 1, ...) {
+  Tt <- nrow(scores)
+  m <- ncol(scores)
+
+  lambda_array <- array(0, dim = c(Tt, m, m))
+
+  for (i in seq_len(m)) {
+    for (j in seq_len(m)) {
+      if (i == j) next
+
+      # Optimize bet for j beating i to align with e_qp in smcs_strong
+      xs_j_beats_i <- scores[, j] - scores[, i]
+      c_ij <- .slice_param(c_mat, Tt, i, j)
+
+      if (period > 1) {
+        lambda_array[, i, j] <- lambda_betting_periodic(
+          xs = xs_j_beats_i, c = c_ij, period = period,
+          base_fun = lambda_betting_ons, ...
+        )
+      } else {
+        lambda_array[, i, j] <- lambda_betting_ons(
+          xs = xs_j_beats_i,
+          c  = c_ij,
+          ...
+        )
+      }
+    }
+  }
+  lambda_array
 }

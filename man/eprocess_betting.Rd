@@ -27,3 +27,28 @@ Implements the product-form test martingale
 \deqn{E_t = \prod_{r=1}^{t} (1 + \lambda_r \hat\delta_r)}
 for testing the strong null \eqn{H_0^s(p, q): \delta_t \le 0} for all t.
 }
+\examples{
+set.seed(123)
+T_sim <- 100
+y <- rbinom(T_sim, size = 1, prob = 0.7)
+
+# Forecaster 1 has a genuine edge (closer to true probability 0.7)
+p1 <- runif(T_sim, 0.5, 0.9)
+# Forecaster 2 is just guessing uniformly
+p2 <- runif(T_sim, 0.1, 0.9)
+
+# 1. Compute positively oriented Brier scores
+s1 <- brier_score(p1, y)
+s2 <- brier_score(p2, y)
+
+# 2. Establish the bound.
+# Brier scores lie in [-1, 0], so the maximum absolute difference is 1.
+# eprocess_betting() requires |s1 - s2| <= c_t / 2, so c_t = 2 is globally valid.
+res <- eprocess_betting(scores1 = s1, scores2 = s2, c_t = 2)
+
+# The e-process e_pq tests the null that Forecaster 1 is NOT better than Forecaster 2.
+# Because Forecaster 1 is genuinely better, e_pq accumulates massive evidence.
+head(res)
+tail(res, 3)
+
+}

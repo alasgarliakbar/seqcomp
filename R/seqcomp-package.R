@@ -11,7 +11,7 @@
 #' \deqn{\hat{\delta}_t = S(p_t, y_t) - S(q_t, y_t),}
 #'
 #' where scores are positively oriented, so larger values are better. Positive
-#' score differences favour forecaster `p`; negative score differences favour
+#' score differences favor forecaster `p`; negative score differences favor
 #' forecaster `q`.
 #'
 #' @section Main workflow:
@@ -38,15 +38,17 @@
 #' [eprocess_predictable()].
 #'
 #' @section Multiple forecasters:
-#' For three or more candidate forecasters, use [compare_multiple_forecasts()]
+#' For three or more candidate forecasters, use [smcs_compare()]
 #' as the main entry point. It extends the pairwise workflow above to a
 #' Sequential Model Confidence Set (SMCS): the running set of models not yet
 #' shown to underperform some competitor. Lower-level access is available via
 #' [smcs_strong()] (strong or uniformly weak null, via closure testing) and
 #' [smcs_weak()] (time-varying weak null, via joint confidence sequences),
 #' with [vovk_wang_merge()] and [eprocess_betting()] as supporting building
-#' blocks, and [build_quantile_betting_arrays()] for conditionally bounded
-#' scoring rules such as tick loss.
+#' blocks. To construct optimal adaptive betting fractions for the strong null,
+#' use [build_agrapa_betting_array()] or [build_ons_betting_array()] for
+#' constant-bound scores, and [build_quantile_betting_arrays()] for conditionally
+#' bounded rules such as tick loss.
 #'
 #' @section Winkler scores:
 #' For binary probability forecasts with unbounded base scores, use
@@ -64,6 +66,10 @@
 #' Howard, S. R., Ramdas, A., McAuliffe, J. and Sekhon, J. (2021).
 #' Time-uniform, nonparametric, nonasymptotic confidence sequences.
 #' The Annals of Statistics, 49(2), 1055-1080.
+#'
+#' Waudby-Smith, I. and Ramdas, A. (2024). Estimating means of bounded
+#' random variables by betting. Journal of the Royal Statistical Society
+#' Series B: Statistical Methodology, 86(1), 1-27.
 #'
 #' @name seqcomp-package
 #' @aliases seqcomp seqcomp-package

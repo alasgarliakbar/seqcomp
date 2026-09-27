@@ -77,6 +77,31 @@ test_that("lambda_betting_quantile enforces lambda_t <= 1/c_t everywhere", {
   expect_true(all(bnds$lambda_t <= 1 / bnds$c_t))
 })
 
+test_that("lambda_betting_quantile floors tied forecasts for direct use", {
+  eps <- 1e-8
+
+  bnds <- lambda_betting_quantile(
+    p_t = rep(0.5, 3),
+    q_t = rep(0.5, 3),
+    tau = 0.5,
+    delta_hat_lag1 = rep(0, 3),
+    eps = eps
+  )
+
+  expect_equal(bnds$c_t, rep(eps, 3))
+  expect_true(all(bnds$lambda_t >= 0))
+  expect_true(all(bnds$lambda_t <= 1 / bnds$c_t))
+
+  expect_no_error(
+    eprocess_betting(
+      scores1 = rep(0, 3),
+      scores2 = rep(0, 3),
+      c_t = bnds$c_t,
+      lambda_t = bnds$lambda_t
+    )
+  )
+})
+
 test_that("lambda_betting_quantile calculates correctly for a known input", {
   # Manual calculation:
   # p=0.8, q=0.5, tau=0.75, delta_lag1=0
@@ -95,4 +120,64 @@ test_that("lambda_betting_quantile validates its inputs", {
   expect_error(lambda_betting_quantile(p_forecasts, q_forecasts, tau = -0.1), "tau must lie strictly")
   expect_error(lambda_betting_quantile(p_forecasts, q_forecasts[1:50], tau = 0.5), "same length")
   expect_error(lambda_betting_quantile(p_forecasts, q_forecasts, tau = 0.5, delta_hat_lag1 = c(0, NA)), "same length")
+})
+
+# ── C. STRUCTURAL TESTS FOR lambda_betting_agrapa AND lambda_betting_ons ─────
+
+test_that("lambda_betting_ons matches hand-derived trace with constant-c", {
+  xs <- c(0.6, -0.2, 0.4)
+  lam <- lambda_betting_ons(xs, c = 2)
+  # Derived with eta = 2 / (2 - log(3))
+  # t=1: y=0.3, grad=-0.3, A=1.09 -> raw=0.6104781
+  # t=2: y=-0.1, grad=0.1065016, A=1.101343 -> raw=0.3959897
+  expected_Y <- c(0, 0.6104781, 0.3959897)
+  expect_equal(lam, expected_Y / 2, tolerance = 1e-3)
+})
+
+test_that("lambda_betting_ons matches hand-derived trace with time-varying c_t", {
+  xs <- c(0.6, -0.2, 0.4)
+  c_t <- c(2, 4, 1)
+  lam <- lambda_betting_ons(xs, c = c_t)
+
+  # The raw Y-scale bets (lam_Y) before final division by c_t:
+  # t=1: 0
+  # t=2: 0 - 2.21807 * (-0.3 / 1.09) = 0.610478
+  # t=3: 0.610478 - 2.21807 * (0.051574 / 1.092660) = 0.505784
+  expected_Y <- c(0, 0.610478, 0.505784)
+
+  expect_equal(lam, expected_Y / c_t, tolerance = 1e-3)
+})
+
+test_that("lambda_betting_periodic with base_fun=lambda_betting_ons matches hand-derived trace", {
+  xs <- c(0.6, -0.2, 0.4, 0.5)
+  c_t <- 2
+  period <- 2
+  lam <- lambda_betting_periodic(xs, c = c_t, period = period, base_fun = lambda_betting_ons)
+  expected_Y <- c(0, 0, 0.6104, 0)
+
+  expect_equal(lam, expected_Y / c_t, tolerance = 1e-3)
+})
+
+test_that("lambda_betting_agrapa and lambda_betting_ons stay within Prop 3.2 bound", {
+  set.seed(1)
+  xs <- runif(50, -1, 1)  # c = 2 => bound is [-1,1]
+  expect_true(all(lambda_betting_agrapa(xs, c = 2) >= 0))
+  expect_true(all(lambda_betting_agrapa(xs, c = 2) <= 0.5))
+  expect_true(all(lambda_betting_ons(xs, c = 2) >= 0))
+  expect_true(all(lambda_betting_ons(xs, c = 2) <= 0.5))
+})
+
+test_that("both lambda selectors feed eprocess_betting to a valid, finite e-process", {
+  set.seed(2)
+  n <- 100
+  s1 <- runif(n, -0.5, 0.5)
+  s2 <- runif(n, -0.5, 0.5)
+  xs <- s1 - s2
+  xs <- pmax(pmin(xs, 1), -1)  # enforce |xs| <= c/2 for c = 2
+  lam <- lambda_betting_ons(xs, c = 2)
+  ep <- eprocess_betting(s1, s2, c_t = 2, lambda_t = lam)
+  expect_true(all(is.finite(ep$e_pq)))
+  expect_true(all(is.finite(ep$e_qp)))
+  expect_true(all(ep$e_pq >= 0))
+  expect_true(all(ep$e_qp >= 0))
 })
