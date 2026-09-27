@@ -10,14 +10,14 @@ Source:
 [`inst/CITATION`](https://github.com/alasgarliakbar/seqcomp/blob/main/inst/CITATION)
 
 Alasgarli A (2026). *seqcomp: Sequential Comparison of Probabilistic
-Forecasts*. R package version 0.2.0.,
+Forecasts*. R package version 0.3.0.,
 <https://cran.r-project.org/package=seqcomp>.
 
     @Manual{,
       title = {seqcomp: Sequential Comparison of Probabilistic Forecasts},
       author = {Akbar Alasgarli},
       year = {2026},
-      note = {R package version 0.2.0.},
+      note = {R package version 0.3.0.},
       url = {https://cran.r-project.org/package=seqcomp},
     }
 
