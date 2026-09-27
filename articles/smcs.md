@@ -27,20 +27,34 @@ evaluation period. *(If you are only comparing two forecasters, we
 recommend starting with the [introductory
 vignette](https://alasgarliakbar.github.io/seqcomp/articles/seqcomp.md).)*
 
-## Two Notions of Superiority
+## Three Notions of Superiority
 
-When comparing multiple models, `seqcomp` tracks two different
-definitions of what makes a model “superior”:
+When comparing multiple models, `seqcomp` tracks three different
+definitions of what makes a model “superior”, following Arnold,
+Gavrilopoulos, Schulz and Ziegel (2026):
 
-1.  **The Strong Null (`smcs_strong`)**: A model is strongly superior if
-    it performs at least as well as every other model *at every single
-    time step*. If a model is consistently good but has occasional
-    severe failures, it will be eliminated from this set.
-2.  **The Weak Null (`smcs_weak`)**: A model is weakly superior if it
-    performs at least as well as every other model *on average* over
-    time. This allows models to remain in the set even if they
-    occasionally issue bad forecasts, provided their long-term average
-    remains dominant.
+1.  **The Strong Null (`smcs_strong(method = "betting")`)**: A model is
+    strongly superior when, at every time step, its conditional expected
+    score is at least as large as that of every competitor. The
+    strong-null SMCS uses product-form betting e-processes and permanent
+    exclusion.
+2.  **The Uniformly Weak Null (`smcs_strong(method = "mixture")`)**: A
+    model is uniformly weakly superior if its running average
+    performance against every competitor, taken over the *entire*
+    evaluation horizon so far, never falls behind. This uses the same
+    closed-testing machinery as the strong null above (just built from
+    exponential-mixture e-processes instead of the product-form
+    martingale) so it also maintains a running intersection: once a
+    model is excluded, it stays excluded.
+3.  **The (Time-Varying) Weak Null
+    ([`smcs_weak()`](https://alasgarliakbar.github.io/seqcomp/reference/smcs_weak.md))**:
+    A model is weakly superior *at time t* if its average performance
+    against every competitor, taken over the horizon up to t, is not
+    behind. Unlike the two notions above, this is re-evaluated fresh at
+    each t from Bonferroni-adjusted pairwise confidence sequences,
+    rather than from closed testing over e-processes. This is what lets
+    a model exit and later re-enter the set as its average performance
+    recovers. The strong and uniformly weak nulls never allow re-entry.
 
 ## A simple multi-model example
 
@@ -75,14 +89,18 @@ head(forecasts)
 #> [6,] 0.8 0.4215049 0.2
 ```
 
+This toy example is deliberately simple and outcome-conditioned. In a
+real application, forecasts would come from two forecasting models,
+analysts, or institutions, before observing `y`.
+
 ## Compare the forecasts
 
 The easiest workflow for evaluating three or more models is to use
-[`compare_multiple_forecasts()`](https://alasgarliakbar.github.io/seqcomp/reference/compare_multiple_forecasts.md).
+[`smcs_compare()`](https://alasgarliakbar.github.io/seqcomp/reference/smcs_compare.md).
 
 ``` r
 
-multi_cmp <- compare_multiple_forecasts(
+multi_cmp <- smcs_compare(
   forecasts = forecasts,
   outcomes = y,
   scoring_rule = "brier",
@@ -93,13 +111,20 @@ multi_cmp <- compare_multiple_forecasts(
 # were excluded and when they first dropped out of the set.
 multi_cmp
 #> <seqcomp multi-model comparison>
-#>   3 models, 300 time steps, alpha = 0.05, scoring rule = 'brier'
+#>   3 models, 300 time steps, alpha = 0.05, scoring rule = 'brier', strong betting rule = 'naive'
 #> 
 #> -- Strong-null SMCS (Permanent Exclusion) --
 #>  model status_at_T first_dropped
 #>     M1    included             -
 #>     M2    excluded            87
 #>     M3    excluded            33
+#>    final set size: 3 -> 1
+#> 
+#> -- Uniformly-weak SMCS (Permanent Exclusion) --
+#>  model status_at_T first_dropped
+#>     M1    included             -
+#>     M2    excluded            50
+#>     M3    excluded            19
 #>    final set size: 3 -> 1
 #> 
 #> -- Weak-null SMCS (Dynamic Re-entry) --
@@ -109,16 +134,18 @@ multi_cmp
 #>     M3    excluded            22
 #>    final set size: 3 -> 1
 #> 
-#> Use `x$smcs_strong` / `x$smcs_weak` for full inclusion matrices, or `x$scores` for pointwise scores.
+#> Use `x$smcs_strong`, `x$smcs_uniform_weak`, or `x$smcs_weak` for full  inclusion matrices, or `x$scores` for pointwise scores.
 ```
 
 While the printed summary gives a quick overview, the underlying object
-is a list containing the full time-indexed matrices for further
-analysis(alongside metadata such as `alpha` and `scoring_rule`):
+is a list containing the full time-indexed matrices for further analysis
+(alongside metadata such as `alpha` and `scoring_rule`):
 
 - `multi_cmp$scores`: The evaluated pointwise scores for each model.
 - `multi_cmp$smcs_strong`: A logical matrix tracking whether each model
   belongs to the strong-null SMCS at time $`t`$.
+- `multi_cmp$smcs_uniform_weak`: A logical matrix tracking whether each
+  model belongs to the uniformly weak SMCS at time $`t`$.
 - `multi_cmp$smcs_weak`: A logical matrix tracking whether each model
   belongs to the weak-null SMCS at time $`t`$.
 
@@ -224,6 +251,73 @@ tail(res_weak$smcs)
 #> [300,] TRUE FALSE FALSE
 ```
 
+## Adaptive betting fractions for the strong null
+
+The strong-null e-process used by `smcs_strong(method = "betting")` is a
+product-form betting martingale,
+$`E_t = \prod_{r \le t}(1 + \lambda_r d_r)`$. Arnold et al. (2026) only
+require that $`\lambda_r`$ be predictable and lie in $`[0, 1/c_r]`$ at
+every round;
+[`smcs_strong()`](https://alasgarliakbar.github.io/seqcomp/reference/smcs_strong.md)’s
+default, if `lambda_param` is left `NULL`, is the conservative fixed
+fraction $`\lambda_r = 1/(2c_r)`$.
+
+`seqcomp` also provides two adaptive betting-fraction rules,
+[`lambda_betting_agrapa()`](https://alasgarliakbar.github.io/seqcomp/reference/lambda_betting_agrapa.md)
+and
+[`lambda_betting_ons()`](https://alasgarliakbar.github.io/seqcomp/reference/lambda_betting_ons.md),
+which adapt the aGRAPA and ONS-m algorithms of Waudby-Smith and Ramdas
+(2024) to Arnold’s bounded strong-null setting. These adaptations are
+**not** given in Arnold et al. (2026) itself; they are original
+extensions implemented in this package (see the function documentation
+for the derivation. Additionally, see [the adaptive betting
+vignette](https://alasgarliakbar.github.io/seqcomp/articles/adaptive_betting.md)
+for a comparison of performances under different temporal structures).
+[`build_agrapa_betting_array()`](https://alasgarliakbar.github.io/seqcomp/reference/build_agrapa_betting_array.md)
+and
+[`build_ons_betting_array()`](https://alasgarliakbar.github.io/seqcomp/reference/build_ons_betting_array.md)
+build the full $`T \times m \times m`$`lambda_param` array these rules
+require:
+
+``` r
+
+lam_agrapa <- build_agrapa_betting_array(scores_mat, c_mat = 2)
+
+res_strong_agrapa <- smcs_strong(
+  scores_mat,
+  alpha        = 0.05,
+  method       = "betting",
+  c_param      = 2,
+  lambda_param = lam_agrapa
+)
+
+tail(res_strong_agrapa$smcs)
+#>        [,1]  [,2]  [,3]
+#> [295,] TRUE FALSE FALSE
+#> [296,] TRUE FALSE FALSE
+#> [297,] TRUE FALSE FALSE
+#> [298,] TRUE FALSE FALSE
+#> [299,] TRUE FALSE FALSE
+#> [300,] TRUE FALSE FALSE
+```
+
+[`build_ons_betting_array()`](https://alasgarliakbar.github.io/seqcomp/reference/build_ons_betting_array.md)
+is a drop-in alternative using ONS-m instead of aGRAPA. Both accept a
+`period` argument: if competitors differ systematically by a known
+periodic covariate (for example, day-of-week seasonality), passing
+`period` conditions each rule on its own interleaved sub-stream rather
+than pooling across the full history. Pooling otherwise dilutes the
+adaptive rule’s ability to react to the periodic pattern, since the
+pooled running mean/variance stays governed by the majority
+(non-anomalous) observations:
+
+``` r
+
+lam_agrapa_p7 <- build_agrapa_betting_array(scores_mat, c_mat = 2, period = 7)
+```
+
+This `period` currently only works with the aGRAPA and ONS-m builders.
+
 ## Conditionally bounded scores (Tick loss)
 
 Some scoring rules, like tick loss for quantile forecasting, are
@@ -232,7 +326,7 @@ between the forecasts.
 
 For these rules, the strong SMCS requires a dynamically updating 3D
 array of bounds and betting fractions. The wrapper
-[`compare_multiple_forecasts()`](https://alasgarliakbar.github.io/seqcomp/reference/compare_multiple_forecasts.md)
+[`smcs_compare()`](https://alasgarliakbar.github.io/seqcomp/reference/smcs_compare.md)
 handles this automatically when `scoring_rule = "tick"`, or you can
 construct the arrays manually using
 [`build_quantile_betting_arrays()`](https://alasgarliakbar.github.io/seqcomp/reference/build_quantile_betting_arrays.md).
@@ -249,16 +343,16 @@ q_forecasts <- cbind(
   M3 = truth + rnorm(T_sim, sd = 0.1) + 1 # biased
 )
 
-tick_cmp <- compare_multiple_forecasts(
+tick_cmp <- smcs_compare(
   forecasts    = q_forecasts,
   outcomes     = truth,
   scoring_rule = "tick",
   tau          = tau,
   alpha        = 0.05
 )
-#> Warning in compare_multiple_forecasts(forecasts = q_forecasts, outcomes =
-#> truth, : smcs_weak is currently omitted for unbounded tick loss in this wrapper
-#> (requires transformation).
+#> Warning in smcs_compare(forecasts = q_forecasts, outcomes = truth, scoring_rule
+#> = "tick", : smcs_uniform_weak and smcs_weak are currently omitted for unbounded
+#> tick loss in this wrapper (require transformation).
 
 tail(tick_cmp$smcs_strong)
 #>          M1    M2    M3
@@ -270,7 +364,7 @@ tail(tick_cmp$smcs_strong)
 #> [300,] TRUE FALSE FALSE
 ```
 
-`smcs_weak` is `NULL` here, since tick-loss score differences are only
-conditionally bounded, not uniformly bounded, and
-[`smcs_weak()`](https://alasgarliakbar.github.io/seqcomp/reference/smcs_weak.md)
-currently requires a fixed uniform bound.
+`smcs_uniform_weak` and `smcs_weak` are `NULL` here, since tick-loss
+score differences are only conditionally bounded, not uniformly bounded,
+while the current mixture and confidence-sequence implementations
+require a fixed uniform bound.

@@ -2,6 +2,7 @@
 <url><loc>https://alasgarliakbar.github.io/seqcomp/404.html</loc></url>
 <url><loc>https://alasgarliakbar.github.io/seqcomp/LICENSE-text.html</loc></url>
 <url><loc>https://alasgarliakbar.github.io/seqcomp/LICENSE.html</loc></url>
+<url><loc>https://alasgarliakbar.github.io/seqcomp/articles/adaptive_betting.html</loc></url>
 <url><loc>https://alasgarliakbar.github.io/seqcomp/articles/index.html</loc></url>
 <url><loc>https://alasgarliakbar.github.io/seqcomp/articles/seqcomp.html</loc></url>
 <url><loc>https://alasgarliakbar.github.io/seqcomp/articles/smcs.html</loc></url>
@@ -9,11 +10,12 @@
 <url><loc>https://alasgarliakbar.github.io/seqcomp/index.html</loc></url>
 <url><loc>https://alasgarliakbar.github.io/seqcomp/news/index.html</loc></url>
 <url><loc>https://alasgarliakbar.github.io/seqcomp/reference/brier_score.html</loc></url>
+<url><loc>https://alasgarliakbar.github.io/seqcomp/reference/build_agrapa_betting_array.html</loc></url>
+<url><loc>https://alasgarliakbar.github.io/seqcomp/reference/build_ons_betting_array.html</loc></url>
 <url><loc>https://alasgarliakbar.github.io/seqcomp/reference/build_quantile_betting_arrays.html</loc></url>
 <url><loc>https://alasgarliakbar.github.io/seqcomp/reference/calibrate_p_to_e.html</loc></url>
 <url><loc>https://alasgarliakbar.github.io/seqcomp/reference/cm_boundary.html</loc></url>
 <url><loc>https://alasgarliakbar.github.io/seqcomp/reference/compare_forecasts.html</loc></url>
-<url><loc>https://alasgarliakbar.github.io/seqcomp/reference/compare_multiple_forecasts.html</loc></url>
 <url><loc>https://alasgarliakbar.github.io/seqcomp/reference/crps_empirical.html</loc></url>
 <url><loc>https://alasgarliakbar.github.io/seqcomp/reference/crps_normal.html</loc></url>
 <url><loc>https://alasgarliakbar.github.io/seqcomp/reference/crps_std.html</loc></url>
@@ -27,6 +29,8 @@
 <url><loc>https://alasgarliakbar.github.io/seqcomp/reference/eprocess_rejections.html</loc></url>
 <url><loc>https://alasgarliakbar.github.io/seqcomp/reference/ge_boundary.html</loc></url>
 <url><loc>https://alasgarliakbar.github.io/seqcomp/reference/index.html</loc></url>
+<url><loc>https://alasgarliakbar.github.io/seqcomp/reference/lambda_betting_agrapa.html</loc></url>
+<url><loc>https://alasgarliakbar.github.io/seqcomp/reference/lambda_betting_ons.html</loc></url>
 <url><loc>https://alasgarliakbar.github.io/seqcomp/reference/lambda_betting_quantile.html</loc></url>
 <url><loc>https://alasgarliakbar.github.io/seqcomp/reference/log_score.html</loc></url>
 <url><loc>https://alasgarliakbar.github.io/seqcomp/reference/predictable_rejections.html</loc></url>
@@ -36,6 +40,7 @@
 <url><loc>https://alasgarliakbar.github.io/seqcomp/reference/score_bounds.html</loc></url>
 <url><loc>https://alasgarliakbar.github.io/seqcomp/reference/score_diff_scales.html</loc></url>
 <url><loc>https://alasgarliakbar.github.io/seqcomp/reference/seqcomp-package.html</loc></url>
+<url><loc>https://alasgarliakbar.github.io/seqcomp/reference/smcs_compare.html</loc></url>
 <url><loc>https://alasgarliakbar.github.io/seqcomp/reference/smcs_strong.html</loc></url>
 <url><loc>https://alasgarliakbar.github.io/seqcomp/reference/smcs_weak.html</loc></url>
 <url><loc>https://alasgarliakbar.github.io/seqcomp/reference/spherical_score.html</loc></url>

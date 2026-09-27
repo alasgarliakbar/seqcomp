@@ -50,6 +50,22 @@ Statistical Methodology*, qkag066.
       doi = {10.1093/jrsssb/qkag066},
     }
 
+Waudby-Smith I, Ramdas A (2024). “Estimating means of bounded random
+variables by betting.” *Journal of the Royal Statistical Society Series
+B: Statistical Methodology*, **86**(1), 1–27.
+[doi:10.1093/jrsssb/qkad009](https://doi.org/10.1093/jrsssb/qkad009).
+
+    @Article{,
+      title = {Estimating means of bounded random variables by betting},
+      author = {Ian Waudby-Smith and Aaditya Ramdas},
+      journal = {Journal of the Royal Statistical Society Series B: Statistical Methodology},
+      year = {2024},
+      volume = {86},
+      number = {1},
+      pages = {1--27},
+      doi = {10.1093/jrsssb/qkad009},
+    }
+
 Howard S, Ramdas A, McAuliffe J, Sekhon J (2021). “Time-uniform,
 nonparametric, nonasymptotic confidence sequences.” *The Annals of
 Statistics*, **49**(2), 1055–1080.

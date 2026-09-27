@@ -13,8 +13,8 @@ The package is built around the score difference
 \$\$\hat{\delta}\_t = S(p_t, y_t) - S(q_t, y_t),\$\$
 
 where scores are positively oriented, so larger values are better.
-Positive score differences favour forecaster `p`; negative score
-differences favour forecaster `q`.
+Positive score differences favor forecaster `p`; negative score
+differences favor forecaster `q`.
 
 ## Main workflow
 
@@ -62,7 +62,7 @@ For predictable time-varying bounds, see
 ## Multiple forecasters
 
 For three or more candidate forecasters, use
-[`compare_multiple_forecasts()`](https://alasgarliakbar.github.io/seqcomp/reference/compare_multiple_forecasts.md)
+[`smcs_compare()`](https://alasgarliakbar.github.io/seqcomp/reference/smcs_compare.md)
 as the main entry point. It extends the pairwise workflow above to a
 Sequential Model Confidence Set (SMCS): the running set of models not
 yet shown to underperform some competitor. Lower-level access is
@@ -74,9 +74,14 @@ available via
 [`vovk_wang_merge()`](https://alasgarliakbar.github.io/seqcomp/reference/vovk_wang_merge.md)
 and
 [`eprocess_betting()`](https://alasgarliakbar.github.io/seqcomp/reference/eprocess_betting.md)
-as supporting building blocks, and
+as supporting building blocks. To construct optimal adaptive betting
+fractions for the strong null, use
+[`build_agrapa_betting_array()`](https://alasgarliakbar.github.io/seqcomp/reference/build_agrapa_betting_array.md)
+or
+[`build_ons_betting_array()`](https://alasgarliakbar.github.io/seqcomp/reference/build_ons_betting_array.md)
+for constant-bound scores, and
 [`build_quantile_betting_arrays()`](https://alasgarliakbar.github.io/seqcomp/reference/build_quantile_betting_arrays.md)
-for conditionally bounded scoring rules such as tick loss.
+for conditionally bounded rules such as tick loss.
 
 ## Winkler scores
 
@@ -99,3 +104,7 @@ Operations Research, 72(4), 1368-1387.
 Howard, S. R., Ramdas, A., McAuliffe, J. and Sekhon, J. (2021).
 Time-uniform, nonparametric, nonasymptotic confidence sequences. The
 Annals of Statistics, 49(2), 1055-1080.
+
+Waudby-Smith, I. and Ramdas, A. (2024). Estimating means of bounded
+random variables by betting. Journal of the Royal Statistical Society
+Series B: Statistical Methodology, 86(1), 1-27.

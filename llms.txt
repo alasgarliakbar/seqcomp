@@ -29,6 +29,9 @@ The package provides:
 - Sequential Model Confidence Sets (SMCS) for evaluating three or more
   forecasters simultaneously, using closure-principle and
   joint-confidence- sequence constructions.
+- Adaptive betting-fraction rules (aGRAPA, ONS-m) for the SMCS strong
+  null, adapting Waudby-Smith and Ramdas (2024) to a bounded,
+  predictable-bet setting.
 - Predictable-bounds tools for settings where score differences are not
   globally bounded in advance.
 
@@ -81,12 +84,12 @@ out <- compare_forecasts(
 
 tail(out[, c("t", "estimate", "lower", "upper", "e_pq", "e_qp")])
 #>       t estimate      lower     upper    e_pq         e_qp
-#> 295 295   0.1056 0.07129320 0.1399068 2681618 2.220446e-16
-#> 296 296   0.1056 0.07140910 0.1397909 2824574 2.220446e-16
-#> 297 297   0.1056 0.07152422 0.1396758 2975161 2.220446e-16
-#> 298 298   0.1056 0.07163857 0.1395614 3133784 2.220446e-16
-#> 299 299   0.1056 0.07175215 0.1394478 3300873 2.220446e-16
-#> 300 300   0.1056 0.07186498 0.1393350 3476882 2.220446e-16
+#> 295 295   0.1056 0.07758913 0.1336109 2681618 2.220446e-16
+#> 296 296   0.1056 0.07768377 0.1335162 2824574 2.220446e-16
+#> 297 297   0.1056 0.07777776 0.1334222 2975161 2.220446e-16
+#> 298 298   0.1056 0.07787112 0.1333289 3133784 2.220446e-16
+#> 299 299   0.1056 0.07796386 0.1332361 3300873 2.220446e-16
+#> 300 300   0.1056 0.07805598 0.1331440 3476882 2.220446e-16
 ```
 
 The column `estimate` is the running mean score difference
@@ -151,13 +154,13 @@ ep  <- eprocess(scores_p, scores_q, alpha = 0.05, c = 2)
 ## Comparing more than two forecasters
 
 For three or more candidate forecasters, use
-[`compare_multiple_forecasts()`](https://alasgarliakbar.github.io/seqcomp/reference/compare_multiple_forecasts.md),
+[`smcs_compare()`](https://alasgarliakbar.github.io/seqcomp/reference/smcs_compare.md),
 which extends the same anytime-valid guarantees to a Sequential Model
 Confidence Set (SMCS):
 
 ``` r
 
-out <- compare_multiple_forecasts(
+out <- smcs_compare(
   forecasts    = cbind(p1, p2, p3),
   outcomes     = y,
   scoring_rule = "brier"
@@ -171,6 +174,18 @@ vignette](https://alasgarliakbar.github.io/seqcomp/articles/smcs.html)
 for the strong and weak notions of superiority, and the closed-testing
 multiplicity correction. Or, access it locally via
 [`vignette("smcs", package = "seqcomp")`](https://alasgarliakbar.github.io/seqcomp/articles/smcs.md).
+[`smcs_strong()`](https://alasgarliakbar.github.io/seqcomp/reference/smcs_strong.md)’s
+default betting fraction is the conservative fixed rule
+$`\lambda_t = 1/(2c_t)`$; adaptive alternatives
+([`lambda_betting_agrapa()`](https://alasgarliakbar.github.io/seqcomp/reference/lambda_betting_agrapa.md),
+[`lambda_betting_ons()`](https://alasgarliakbar.github.io/seqcomp/reference/lambda_betting_ons.md))
+can substantially speed up rejection under autocorrelated or abruptly
+shifting score differences, at some cost in robustness elsewhere. See
+[the adaptive betting
+vignette](https://alasgarliakbar.github.io/seqcomp/articles/adaptive_betting.html)
+for a worked comparison, or
+[`vignette("adaptive_betting", package = "seqcomp")`](https://alasgarliakbar.github.io/seqcomp/articles/adaptive_betting.md)
+locally.
 
 ## Background
 
@@ -227,13 +242,18 @@ Waudby-Smith, I., Arbour, D., Sinha, R., Kennedy, E. H. and Ramdas, A.
 sequences. *The Annals of Statistics*, 52(6), 2613–2640.
 <https://doi.org/10.1214/24-AOS2408>
 
+Waudby-Smith, I., Ramdas, A. (2024). Estimating means of bounded random
+variables by betting. *Journal of the Royal Statistical Society Series
+B: Statistical Methodology*, 86(1), 1–27.
+<https://doi.org/10.1093/jrsssb/qkad009>
+
 # Package index
 
 ## Main workflows
 
 - [`compare_forecasts()`](https://alasgarliakbar.github.io/seqcomp/reference/compare_forecasts.md)
   : Compare Two Sequential Forecasters
-- [`compare_multiple_forecasts()`](https://alasgarliakbar.github.io/seqcomp/reference/compare_multiple_forecasts.md)
+- [`smcs_compare()`](https://alasgarliakbar.github.io/seqcomp/reference/smcs_compare.md)
   : Compare Multiple Sequential Forecasters (SMCS)
 
 ## Sequential Model Confidence Sets (SMCS)
@@ -244,8 +264,6 @@ sequences. *The Annals of Statistics*, 52(6), 2613–2640.
   : Sequential Model Confidence Set (Weak Null)
 - [`vovk_wang_merge()`](https://alasgarliakbar.github.io/seqcomp/reference/vovk_wang_merge.md)
   : Arithmetic-mean closed-testing e-value merge
-- [`build_quantile_betting_arrays()`](https://alasgarliakbar.github.io/seqcomp/reference/build_quantile_betting_arrays.md)
-  : Build 3D Parameter Arrays for Quantile Betting
 
 ## Confidence sequences
 
@@ -263,8 +281,6 @@ sequences. *The Annals of Statistics*, 52(6), 2613–2640.
   : Sub-exponential mixture e-process (Theorem 3, Choe & Ramdas 2024)
 - [`eprocess_betting()`](https://alasgarliakbar.github.io/seqcomp/reference/eprocess_betting.md)
   : Betting-style e-process for the strong null hypothesis
-- [`lambda_betting_quantile()`](https://alasgarliakbar.github.io/seqcomp/reference/lambda_betting_quantile.md)
-  : Adaptive betting fraction for quantile-forecast strong-null tests
 - [`eprocess_lag()`](https://alasgarliakbar.github.io/seqcomp/reference/eprocess_lag.md)
   : Lag-h e-process for sequential forecast comparison (Propositions 5 &
   6)
@@ -274,6 +290,21 @@ sequences. *The Annals of Statistics*, 52(6), 2613–2640.
   : Determine rejection times for an e-process output
 - [`predictable_rejections()`](https://alasgarliakbar.github.io/seqcomp/reference/predictable_rejections.md)
   : Summarise predictable bounds e-process
+
+## Adaptive betting
+
+- [`build_quantile_betting_arrays()`](https://alasgarliakbar.github.io/seqcomp/reference/build_quantile_betting_arrays.md)
+  : Build 3D Parameter Arrays for Quantile Betting
+- [`build_agrapa_betting_array()`](https://alasgarliakbar.github.io/seqcomp/reference/build_agrapa_betting_array.md)
+  : Build 3D Parameter Array for aGRAPA Betting
+- [`build_ons_betting_array()`](https://alasgarliakbar.github.io/seqcomp/reference/build_ons_betting_array.md)
+  : Build 3D Parameter Array for ONS-m Betting
+- [`lambda_betting_quantile()`](https://alasgarliakbar.github.io/seqcomp/reference/lambda_betting_quantile.md)
+  : Adaptive betting fraction for quantile-forecast strong-null tests
+- [`lambda_betting_agrapa()`](https://alasgarliakbar.github.io/seqcomp/reference/lambda_betting_agrapa.md)
+  : Approximate GRAPA (aGRAPA) betting fractions for a constant bound
+- [`lambda_betting_ons()`](https://alasgarliakbar.github.io/seqcomp/reference/lambda_betting_ons.md)
+  : Online Newton Step (ONS-m) betting fractions for a constant bound
 
 ## Scoring rules
 
@@ -337,6 +368,8 @@ sequences. *The Annals of Statistics*, 52(6), 2613–2640.
 
 ### All vignettes
 
+- [Choosing an Adaptive Betting Strategy: Temporal Dependence and
+  Pathologies](https://alasgarliakbar.github.io/seqcomp/articles/adaptive_betting.md):
 - [Getting started with
   seqcomp](https://alasgarliakbar.github.io/seqcomp/articles/seqcomp.md):
 - [Comparing Multiple Forecasters with

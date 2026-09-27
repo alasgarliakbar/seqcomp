@@ -27,7 +27,10 @@ build_quantile_betting_arrays(forecasts, scores, tau, eps = 1e-08)
 
 - eps:
 
-  Numeric. Safeguard against division by zero. Default: `1e-8`.
+  Positive numeric scalar. Used both as the denominator safeguard in
+  [`lambda_betting_quantile()`](https://alasgarliakbar.github.io/seqcomp/reference/lambda_betting_quantile.md)
+  and as the minimum predictable bound returned in `c_array`. Default:
+  `1e-8`.
 
 ## Value
 

@@ -11,7 +11,7 @@ for testing the strong null \(H_0^s(p, q): \delta_t \le 0\) for all t."></head><
 
     <a class="navbar-brand me-2" href="../index.html">seqcomp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -23,7 +23,8 @@ for testing the strong null \(H_0^s(p, q): \delta_t \le 0\) for all t."></head><
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/smcs.html">Comparing Multiple Forecasters with SMCS</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/adaptive_betting.html">Choosing an Adaptive Betting Strategy: Temporal Dependence and Pathologies</a></li>
+    <li><a class="dropdown-item" href="../articles/smcs.html">Comparing Multiple Forecasters with SMCS</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -84,6 +85,44 @@ such that |scores1 - scores2| &lt;= c_t / 2 almost surely at every step.</p></dd
     <p>data.frame with columns t, e_pq, e_qp, log_e_pq, log_e_qp.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">T_sim</span> <span class="op">&lt;-</span> <span class="fl">100</span></span></span>
+<span class="r-in"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">T_sim</span>, size <span class="op">=</span> <span class="fl">1</span>, prob <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Forecaster 1 has a genuine edge (closer to true probability 0.7)</span></span></span>
+<span class="r-in"><span><span class="va">p1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">T_sim</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># Forecaster 2 is just guessing uniformly</span></span></span>
+<span class="r-in"><span><span class="va">p2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">T_sim</span>, <span class="fl">0.1</span>, <span class="fl">0.9</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># 1. Compute positively oriented Brier scores</span></span></span>
+<span class="r-in"><span><span class="va">s1</span> <span class="op">&lt;-</span> <span class="fu"><a href="brier_score.html">brier_score</a></span><span class="op">(</span><span class="va">p1</span>, <span class="va">y</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">s2</span> <span class="op">&lt;-</span> <span class="fu"><a href="brier_score.html">brier_score</a></span><span class="op">(</span><span class="va">p2</span>, <span class="va">y</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># 2. Establish the bound.</span></span></span>
+<span class="r-in"><span><span class="co"># Brier scores lie in [-1, 0], so the maximum absolute difference is 1.</span></span></span>
+<span class="r-in"><span><span class="co"># eprocess_betting() requires |s1 - s2| &lt;= c_t / 2, so c_t = 2 is globally valid.</span></span></span>
+<span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">eprocess_betting</span><span class="op">(</span>scores1 <span class="op">=</span> <span class="va">s1</span>, scores2 <span class="op">=</span> <span class="va">s2</span>, c_t <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The e-process e_pq tests the null that Forecaster 1 is NOT better than Forecaster 2.</span></span></span>
+<span class="r-in"><span><span class="co"># Because Forecaster 1 is genuinely better, e_pq accumulates massive evidence.</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   t      e_pq      e_qp     log_e_pq    log_e_qp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 1 1.1087765 0.8912235  0.103257132 -0.11516001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 2 1.2074162 0.8119379  0.188482723 -0.20833145</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 3 1.2323886 0.7951450  0.208954197 -0.22923078</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 4 1.0736001 0.8975963  0.071017566 -0.10803481</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 5 0.9924524 0.9654409 -0.007576227 -0.03517044</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 6 0.9968299 0.9611825 -0.003175163 -0.03959096</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">res</span>, <span class="fl">3</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       t     e_pq      e_qp log_e_pq  log_e_qp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 98   98 2.921947 0.1607555 1.072250 -1.827870</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 99   99 3.273225 0.1414294 1.185776 -1.955955</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 100 100 3.268909 0.1416159 1.184456 -1.954637</span>
+<span class="r-in"><span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

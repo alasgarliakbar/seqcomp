@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">seqcomp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,7 +34,8 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/smcs.html">Comparing Multiple Forecasters with SMCS</a></li>
+<li><a class="dropdown-item" href="../articles/adaptive_betting.html">Choosing an Adaptive Betting Strategy: Temporal Dependence and Pathologies</a></li>
+    <li><a class="dropdown-item" href="../articles/smcs.html">Comparing Multiple Forecasters with SMCS</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -90,23 +91,37 @@ over the entire evaluation period. <em>(If you are only comparing two
 forecasters, we recommend starting with the <a href="seqcomp.html">introductory vignette</a>.)</em></p>
 </div>
 <div class="section level2">
-<h2 id="two-notions-of-superiority">Two Notions of Superiority<a class="anchor" aria-label="anchor" href="#two-notions-of-superiority"></a>
+<h2 id="three-notions-of-superiority">Three Notions of Superiority<a class="anchor" aria-label="anchor" href="#three-notions-of-superiority"></a>
 </h2>
-<p>When comparing multiple models, <code>seqcomp</code> tracks two
-different definitions of what makes a model “superior”:</p>
+<p>When comparing multiple models, <code>seqcomp</code> tracks three
+different definitions of what makes a model “superior”, following
+Arnold, Gavrilopoulos, Schulz and Ziegel (2026):</p>
 <ol style="list-style-type: decimal">
 <li>
-<strong>The Strong Null (<code>smcs_strong</code>)</strong>: A model
-is strongly superior if it performs at least as well as every other
-model <em>at every single time step</em>. If a model is consistently
-good but has occasional severe failures, it will be eliminated from this
-set.</li>
+<strong>The Strong Null
+(<code>smcs_strong(method = "betting")</code>)</strong>: A model is
+strongly superior when, at every time step, its conditional expected
+score is at least as large as that of every competitor. The strong-null
+SMCS uses product-form betting e-processes and permanent exclusion.</li>
 <li>
-<strong>The Weak Null (<code>smcs_weak</code>)</strong>: A model is
-weakly superior if it performs at least as well as every other model
-<em>on average</em> over time. This allows models to remain in the set
-even if they occasionally issue bad forecasts, provided their long-term
-average remains dominant.</li>
+<strong>The Uniformly Weak Null
+(<code>smcs_strong(method = "mixture")</code>)</strong>: A model is
+uniformly weakly superior if its running average performance against
+every competitor, taken over the <em>entire</em> evaluation horizon so
+far, never falls behind. This uses the same closed-testing machinery as
+the strong null above (just built from exponential-mixture e-processes
+instead of the product-form martingale) so it also maintains a running
+intersection: once a model is excluded, it stays excluded.</li>
+<li>
+<strong>The (Time-Varying) Weak Null
+(<code><a href="../reference/smcs_weak.html">smcs_weak()</a></code>)</strong>: A model is weakly superior <em>at
+time t</em> if its average performance against every competitor, taken
+over the horizon up to t, is not behind. Unlike the two notions above,
+this is re-evaluated fresh at each t from Bonferroni-adjusted pairwise
+confidence sequences, rather than from closed testing over e-processes.
+This is what lets a model exit and later re-enter the set as its average
+performance recovers. The strong and uniformly weak nulls never allow
+re-entry.</li>
 </ol>
 </div>
 <div class="section level2">
@@ -144,14 +159,17 @@ wrong.</li>
 <span><span class="co">#&gt; [4,] 0.8 0.4685904 0.2</span></span>
 <span><span class="co">#&gt; [5,] 0.8 0.5677538 0.2</span></span>
 <span><span class="co">#&gt; [6,] 0.8 0.4215049 0.2</span></span></code></pre></div>
+<p>This toy example is deliberately simple and outcome-conditioned. In a
+real application, forecasts would come from two forecasting models,
+analysts, or institutions, before observing <code>y</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="compare-the-forecasts">Compare the forecasts<a class="anchor" aria-label="anchor" href="#compare-the-forecasts"></a>
 </h2>
 <p>The easiest workflow for evaluating three or more models is to use
-<code><a href="../reference/compare_multiple_forecasts.html">compare_multiple_forecasts()</a></code>.</p>
+<code><a href="../reference/smcs_compare.html">smcs_compare()</a></code>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">multi_cmp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_multiple_forecasts.html">compare_multiple_forecasts</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="va">multi_cmp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/smcs_compare.html">smcs_compare</a></span><span class="op">(</span></span>
 <span>  forecasts <span class="op">=</span> <span class="va">forecasts</span>,</span>
 <span>  outcomes <span class="op">=</span> <span class="va">y</span>,</span>
 <span>  scoring_rule <span class="op">=</span> <span class="st">"brier"</span>,</span>
@@ -162,13 +180,20 @@ wrong.</li>
 <span><span class="co"># were excluded and when they first dropped out of the set.</span></span>
 <span><span class="va">multi_cmp</span></span>
 <span><span class="co">#&gt; &lt;seqcomp multi-model comparison&gt;</span></span>
-<span><span class="co">#&gt;   3 models, 300 time steps, alpha = 0.05, scoring rule = 'brier'</span></span>
+<span><span class="co">#&gt;   3 models, 300 time steps, alpha = 0.05, scoring rule = 'brier', strong betting rule = 'naive'</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; -- Strong-null SMCS (Permanent Exclusion) --</span></span>
 <span><span class="co">#&gt;  model status_at_T first_dropped</span></span>
 <span><span class="co">#&gt;     M1    included             -</span></span>
 <span><span class="co">#&gt;     M2    excluded            87</span></span>
 <span><span class="co">#&gt;     M3    excluded            33</span></span>
+<span><span class="co">#&gt;    final set size: 3 -&gt; 1</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; -- Uniformly-weak SMCS (Permanent Exclusion) --</span></span>
+<span><span class="co">#&gt;  model status_at_T first_dropped</span></span>
+<span><span class="co">#&gt;     M1    included             -</span></span>
+<span><span class="co">#&gt;     M2    excluded            50</span></span>
+<span><span class="co">#&gt;     M3    excluded            19</span></span>
 <span><span class="co">#&gt;    final set size: 3 -&gt; 1</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; -- Weak-null SMCS (Dynamic Re-entry) --</span></span>
@@ -178,10 +203,10 @@ wrong.</li>
 <span><span class="co">#&gt;     M3    excluded            22</span></span>
 <span><span class="co">#&gt;    final set size: 3 -&gt; 1</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Use `x$smcs_strong` / `x$smcs_weak` for full inclusion matrices, or `x$scores` for pointwise scores.</span></span></code></pre></div>
+<span><span class="co">#&gt; Use `x$smcs_strong`, `x$smcs_uniform_weak`, or `x$smcs_weak` for full  inclusion matrices, or `x$scores` for pointwise scores.</span></span></code></pre></div>
 <p>While the printed summary gives a quick overview, the underlying
 object is a list containing the full time-indexed matrices for further
-analysis(alongside metadata such as <code>alpha</code> and
+analysis (alongside metadata such as <code>alpha</code> and
 <code>scoring_rule</code>):</p>
 <ul>
 <li>
@@ -190,6 +215,10 @@ each model.</li>
 <li>
 <code>multi_cmp$smcs_strong</code>: A logical matrix tracking
 whether each model belongs to the strong-null SMCS at time
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>.</li>
+<li>
+<code>multi_cmp$smcs_uniform_weak</code>: A logical matrix tracking
+whether each model belongs to the uniformly weak SMCS at time
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>.</li>
 <li>
 <code>multi_cmp$smcs_weak</code>: A logical matrix tracking whether
@@ -287,6 +316,66 @@ scoring rules, or adaptive betting fractions.</p>
 <span><span class="co">#&gt; [300,] TRUE FALSE FALSE</span></span></code></pre></div>
 </div>
 <div class="section level2">
+<h2 id="adaptive-betting-fractions-for-the-strong-null">Adaptive betting fractions for the strong null<a class="anchor" aria-label="anchor" href="#adaptive-betting-fractions-for-the-strong-null"></a>
+</h2>
+<p>The strong-null e-process used by
+<code>smcs_strong(method = "betting")</code> is a product-form betting
+martingale,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>t</mi></msub><mo>=</mo><msub><mo>∏</mo><mrow><mi>r</mi><mo>≤</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>λ</mi><mi>r</mi></msub><msub><mi>d</mi><mi>r</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">E_t = \prod_{r \le t}(1 + \lambda_r d_r)</annotation></semantics></math>.
+Arnold et al. (2026) only require that
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mi>r</mi></msub><annotation encoding="application/x-tex">\lambda_r</annotation></semantics></math>
+be predictable and lie in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mi>/</mi><msub><mi>c</mi><mi>r</mi></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, 1/c_r]</annotation></semantics></math>
+at every round; <code><a href="../reference/smcs_strong.html">smcs_strong()</a></code>’s default, if
+<code>lambda_param</code> is left <code>NULL</code>, is the conservative
+fixed fraction
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>r</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><msub><mi>c</mi><mi>r</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\lambda_r = 1/(2c_r)</annotation></semantics></math>.</p>
+<p><code>seqcomp</code> also provides two adaptive betting-fraction
+rules, <code><a href="../reference/lambda_betting_agrapa.html">lambda_betting_agrapa()</a></code> and
+<code><a href="../reference/lambda_betting_ons.html">lambda_betting_ons()</a></code>, which adapt the aGRAPA and ONS-m
+algorithms of Waudby-Smith and Ramdas (2024) to Arnold’s bounded
+strong-null setting. These adaptations are <strong>not</strong> given in
+Arnold et al. (2026) itself; they are original extensions implemented in
+this package (see the function documentation for the derivation.
+Additionally, see <a href="adaptive_betting.html">the adaptive betting
+vignette</a> for a comparison of performances under different temporal
+structures). <code><a href="../reference/build_agrapa_betting_array.html">build_agrapa_betting_array()</a></code> and
+<code><a href="../reference/build_ons_betting_array.html">build_ons_betting_array()</a></code> build the full
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>×</mo><mi>m</mi><mo>×</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">T \times m \times m</annotation></semantics></math><code>lambda_param</code> array these rules require:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">lam_agrapa</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/build_agrapa_betting_array.html">build_agrapa_betting_array</a></span><span class="op">(</span><span class="va">scores_mat</span>, c_mat <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">res_strong_agrapa</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/smcs_strong.html">smcs_strong</a></span><span class="op">(</span></span>
+<span>  <span class="va">scores_mat</span>,</span>
+<span>  alpha        <span class="op">=</span> <span class="fl">0.05</span>,</span>
+<span>  method       <span class="op">=</span> <span class="st">"betting"</span>,</span>
+<span>  c_param      <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  lambda_param <span class="op">=</span> <span class="va">lam_agrapa</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">res_strong_agrapa</span><span class="op">$</span><span class="va">smcs</span><span class="op">)</span></span>
+<span><span class="co">#&gt;        [,1]  [,2]  [,3]</span></span>
+<span><span class="co">#&gt; [295,] TRUE FALSE FALSE</span></span>
+<span><span class="co">#&gt; [296,] TRUE FALSE FALSE</span></span>
+<span><span class="co">#&gt; [297,] TRUE FALSE FALSE</span></span>
+<span><span class="co">#&gt; [298,] TRUE FALSE FALSE</span></span>
+<span><span class="co">#&gt; [299,] TRUE FALSE FALSE</span></span>
+<span><span class="co">#&gt; [300,] TRUE FALSE FALSE</span></span></code></pre></div>
+<p><code><a href="../reference/build_ons_betting_array.html">build_ons_betting_array()</a></code> is a drop-in alternative using
+ONS-m instead of aGRAPA. Both accept a <code>period</code> argument: if
+competitors differ systematically by a known periodic covariate (for
+example, day-of-week seasonality), passing <code>period</code>
+conditions each rule on its own interleaved sub-stream rather than
+pooling across the full history. Pooling otherwise dilutes the adaptive
+rule’s ability to react to the periodic pattern, since the pooled
+running mean/variance stays governed by the majority (non-anomalous)
+observations:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">lam_agrapa_p7</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/build_agrapa_betting_array.html">build_agrapa_betting_array</a></span><span class="op">(</span><span class="va">scores_mat</span>, c_mat <span class="op">=</span> <span class="fl">2</span>, period <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span></code></pre></div>
+<p>This <code>period</code> currently only works with the aGRAPA and
+ONS-m builders.</p>
+</div>
+<div class="section level2">
 <h2 id="conditionally-bounded-scores-tick-loss">Conditionally bounded scores (Tick loss)<a class="anchor" aria-label="anchor" href="#conditionally-bounded-scores-tick-loss"></a>
 </h2>
 <p>Some scoring rules, like tick loss for quantile forecasting, are
@@ -294,10 +383,10 @@ unbounded globally but bounded <em>conditionally</em> based on the
 distance between the forecasts.</p>
 <p>For these rules, the strong SMCS requires a dynamically updating 3D
 array of bounds and betting fractions. The wrapper
-<code><a href="../reference/compare_multiple_forecasts.html">compare_multiple_forecasts()</a></code> handles this automatically
-when <code>scoring_rule = "tick"</code>, or you can construct the arrays
+<code><a href="../reference/smcs_compare.html">smcs_compare()</a></code> handles this automatically when
+<code>scoring_rule = "tick"</code>, or you can construct the arrays
 manually using <code><a href="../reference/build_quantile_betting_arrays.html">build_quantile_betting_arrays()</a></code>.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">7</span><span class="op">)</span></span>
 <span><span class="va">tau</span> <span class="op">&lt;-</span> <span class="fl">0.5</span></span>
 <span></span>
@@ -308,16 +397,16 @@ manually using <code><a href="../reference/build_quantile_betting_arrays.html">b
 <span>  M3 <span class="op">=</span> <span class="va">truth</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">T_sim</span>, sd <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1</span> <span class="co"># biased</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">tick_cmp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_multiple_forecasts.html">compare_multiple_forecasts</a></span><span class="op">(</span></span>
+<span><span class="va">tick_cmp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/smcs_compare.html">smcs_compare</a></span><span class="op">(</span></span>
 <span>  forecasts    <span class="op">=</span> <span class="va">q_forecasts</span>,</span>
 <span>  outcomes     <span class="op">=</span> <span class="va">truth</span>,</span>
 <span>  scoring_rule <span class="op">=</span> <span class="st">"tick"</span>,</span>
 <span>  tau          <span class="op">=</span> <span class="va">tau</span>,</span>
 <span>  alpha        <span class="op">=</span> <span class="fl">0.05</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning in compare_multiple_forecasts(forecasts = q_forecasts, outcomes =</span></span>
-<span><span class="co">#&gt; truth, : smcs_weak is currently omitted for unbounded tick loss in this wrapper</span></span>
-<span><span class="co">#&gt; (requires transformation).</span></span>
+<span><span class="co">#&gt; Warning in smcs_compare(forecasts = q_forecasts, outcomes = truth, scoring_rule</span></span>
+<span><span class="co">#&gt; = "tick", : smcs_uniform_weak and smcs_weak are currently omitted for unbounded</span></span>
+<span><span class="co">#&gt; tick loss in this wrapper (require transformation).</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">tick_cmp</span><span class="op">$</span><span class="va">smcs_strong</span><span class="op">)</span></span>
 <span><span class="co">#&gt;          M1    M2    M3</span></span>
@@ -327,9 +416,10 @@ manually using <code><a href="../reference/build_quantile_betting_arrays.html">b
 <span><span class="co">#&gt; [298,] TRUE FALSE FALSE</span></span>
 <span><span class="co">#&gt; [299,] TRUE FALSE FALSE</span></span>
 <span><span class="co">#&gt; [300,] TRUE FALSE FALSE</span></span></code></pre></div>
-<p><code>smcs_weak</code> is <code>NULL</code> here, since tick-loss
-score differences are only conditionally bounded, not uniformly bounded,
-and <code><a href="../reference/smcs_weak.html">smcs_weak()</a></code> currently requires a fixed uniform
+<p><code>smcs_uniform_weak</code> and <code>smcs_weak</code> are
+<code>NULL</code> here, since tick-loss score differences are only
+conditionally bounded, not uniformly bounded, while the current mixture
+and confidence-sequence implementations require a fixed uniform
 bound.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

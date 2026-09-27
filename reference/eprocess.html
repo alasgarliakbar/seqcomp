@@ -9,7 +9,7 @@ whether forecaster 1 (p) outperforms forecaster 2 (q) or vice versa."></head><bo
 
     <a class="navbar-brand me-2" href="../index.html">seqcomp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -21,7 +21,8 @@ whether forecaster 1 (p) outperforms forecaster 2 (q) or vice versa."></head><bo
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/smcs.html">Comparing Multiple Forecasters with SMCS</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/adaptive_betting.html">Choosing an Adaptive Betting Strategy: Temporal Dependence and Pathologies</a></li>
+    <li><a class="dropdown-item" href="../articles/smcs.html">Comparing Multiple Forecasters with SMCS</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -127,10 +128,9 @@ where \(S_t = \sum_{i=1}^t \hat{\delta}_i\),
 \(\hat{V}_t = \sum_{i=1}^t (\hat{\delta}_i - \gamma_i)^2\),
 and \(m(s, v)\) is the Gamma-Exponential mixture function (Proposition EC.3,
 CR24).</p>
-<p>VARIANCE PROCESS: The intrinsic time V_hat_t uses NO floor (unlike the
-EB CS). The GE mixture m(s, v) is well-defined at v=0 (returns 1 when
-s=0), so no floor is needed. Adding a floor would yield less power in
-the e-process.</p>
+<p>VARIANCE PROCESS: The intrinsic time V_hat_t uses NO floor. The GE mixture
+m(s, v) is well-defined at v=0 (returns 1 when s=0), so no floor is needed.
+Adding a floor would yield less power in the e-process.</p>
 <p>SCALE CONVENTION: c is the sub-exponential scale parameter such that
 |hat_delta_i| &lt;= c/2. This is the Theorems 2 &amp; 3 convention from CR24.
 For Brier score differences in <code>[-1,1]</code>: c = 2.

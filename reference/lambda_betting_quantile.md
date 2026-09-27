@@ -31,12 +31,24 @@ lambda_betting_quantile(p_t, q_t, tau, delta_hat_lag1 = NULL, eps = 1e-08)
 
 - eps:
 
-  Numeric. Safeguard against division by zero. Default: 1e-8.
+  Positive numeric scalar. Used as a denominator safeguard against zero.
+  Default: `1e-8`.
 
 ## Value
 
 A list with `c_t` and `lambda_t` vectors for
 [`eprocess_betting()`](https://alasgarliakbar.github.io/seqcomp/reference/eprocess_betting.md).
+
+## Details
+
+If two forecasts are identical at a time point, their tick-loss
+difference and its analytic bound are both zero. To accommodate the
+strictly positive bound required by
+[`eprocess_betting()`](https://alasgarliakbar.github.io/seqcomp/reference/eprocess_betting.md)
+and the adaptive betting rules, this function replaces such bounds (and
+any smaller bounds) by `eps`. This is a conservative predictable
+enlargement of the bound; the corresponding Arnold betting fraction is
+capped at `1 / c_safe`.
 
 ## Note
 
@@ -45,3 +57,43 @@ A list with `c_t` and `lambda_t` vectors for
 the exact log-scale bounds used in the Arnold et al. (2026) Covid-19
 case study, the forecast vectors passed to this function must be
 log-transformed prior to evaluation.
+
+## Examples
+
+``` r
+set.seed(456)
+T_sim <- 100
+y <- rnorm(T_sim)
+tau <- 0.90
+
+# Forecaster 1 correctly predicts the true 90th percentile (~1.28)
+p_t <- rep(qnorm(tau), T_sim)
+# Forecaster 2 is biased and incorrectly predicts the median (0.0)
+q_t <- rep(0.0, T_sim)
+
+# 1. Compute pointwise tick loss (positively oriented)
+s_p <- tick_loss(p_t, y, tau)
+s_q <- tick_loss(q_t, y, tau)
+
+# 2. Compute the lagged score difference required by Arnold's heuristic
+xs <- s_p - s_q
+delta_lag1 <- c(0, head(xs, -1))
+
+# 3. Generate the predictable bounds (c_t) and betting fractions (lambda_t)
+bnds <- lambda_betting_quantile(p_t, q_t, tau, delta_hat_lag1 = delta_lag1)
+
+# 4. Plug these directly into the betting e-process
+res <- eprocess_betting(
+  scores1 = s_p,
+  scores2 = s_q,
+  c_t = bnds$c_t,
+  lambda_t = bnds$lambda_t
+)
+
+# View the final evidence accumulation
+tail(res[, c("t", "e_pq", "e_qp")], 3)
+#>       t     e_pq         e_qp
+#> 98   98 275.0086 0.0005317017
+#> 99   99 339.3710 0.0004072634
+#> 100 100 329.9405 0.0004185805
+```

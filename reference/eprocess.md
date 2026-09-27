@@ -86,10 +86,9 @@ The mixture e-process at time t is: \$\$E_t^{\mathrm{mix}} = m(S_t,
 \\m(s, v)\\ is the Gamma-Exponential mixture function (Proposition EC.3,
 CR24).
 
-VARIANCE PROCESS: The intrinsic time V_hat_t uses NO floor (unlike the
-EB CS). The GE mixture m(s, v) is well-defined at v=0 (returns 1 when
-s=0), so no floor is needed. Adding a floor would yield less power in
-the e-process.
+VARIANCE PROCESS: The intrinsic time V_hat_t uses NO floor. The GE
+mixture m(s, v) is well-defined at v=0 (returns 1 when s=0), so no floor
+is needed. Adding a floor would yield less power in the e-process.
 
 SCALE CONVENTION: c is the sub-exponential scale parameter such that
 \|hat_delta_i\| \<= c/2. This is the Theorems 2 & 3 convention from

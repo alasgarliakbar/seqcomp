@@ -23,7 +23,7 @@ For two forecasters `p` and `q`, the pointwise score difference is
 \hat{\delta}_t = S(p_t, y_t) - S(q_t, y_t).
 ```
 
-Positive values favour forecaster `p`; negative values favour forecaster
+Positive values favor forecaster `p`; negative values favor forecaster
 `q`.
 
 ## A simple binary forecasting example
@@ -61,8 +61,9 @@ head(data.frame(y = y, p = p, q = q))
 #> 6 0 0.38 0.5
 ```
 
-This toy example is deliberately simple. In a real application, `p` and
-`q` would come from two forecasting models, analysts, or institutions.
+This toy example is deliberately simple and outcome-conditioned. In a
+real application, `p` and `q` would come from two forecasting models,
+analysts, or institutions, before observing `y`.
 
 ## Compare the forecasts
 
@@ -120,9 +121,9 @@ abline(h = 0, col = "gray50")
 
 ![](seqcomp_files/figure-html/unnamed-chunk-5-1.png)
 
-If the whole interval lies above zero, the data favour `p`.
+If the whole interval lies above zero, the data favor `p`.
 
-If the whole interval lies below zero, the data favour `q`.
+If the whole interval lies below zero, the data favor `q`.
 
 If the interval still contains zero, the comparison is not yet decisive
 at the chosen level.
@@ -336,6 +337,14 @@ names(wcmp)
 #> [1] "winkler_scores" "cs"             "etest_p_worse"  "etest_q_worse" 
 #> [5] "rejections"
 ```
+
+## Comparing more than two forecasters
+
+This vignette covers exactly two forecasters. For three or more, see
+[`vignette("smcs", package = "seqcomp")`](https://alasgarliakbar.github.io/seqcomp/articles/smcs.md),
+which extends the same anytime-valid guarantees to Sequential Model
+Confidence Sets via
+[`smcs_compare()`](https://alasgarliakbar.github.io/seqcomp/reference/smcs_compare.md).
 
 ## Practical guidance
 

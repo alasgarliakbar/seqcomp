@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">seqcomp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -19,7 +19,8 @@
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/smcs.html">Comparing Multiple Forecasters with SMCS</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/adaptive_betting.html">Choosing an Adaptive Betting Strategy: Temporal Dependence and Pathologies</a></li>
+    <li><a class="dropdown-item" href="../articles/smcs.html">Comparing Multiple Forecasters with SMCS</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -38,11 +39,29 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.3.0" id="seqcomp-030">seqcomp 0.3.0<a class="anchor" aria-label="anchor" href="#seqcomp-030"></a></h2>
+<div class="section level3">
+<h3 id="new-features-0-3-0">New Features<a class="anchor" aria-label="anchor" href="#new-features-0-3-0"></a></h3>
+<ul><li>Added <code><a href="../reference/lambda_betting_agrapa.html">lambda_betting_agrapa()</a></code> and <code><a href="../reference/lambda_betting_ons.html">lambda_betting_ons()</a></code>, adaptive betting-fraction rules for the strong-null e-process (<code><a href="../reference/eprocess_betting.html">eprocess_betting()</a></code>), adapting the aGRAPA and ONS-m algorithms of Waudby-Smith and Ramdas (2024) to Arnold et al. (2026)’s bounded strong-null setting. These adaptations are original to <code>seqcomp</code>, not given in either source paper.</li>
+<li>Added <code><a href="../reference/build_agrapa_betting_array.html">build_agrapa_betting_array()</a></code> and <code><a href="../reference/build_ons_betting_array.html">build_ons_betting_array()</a></code> to construct the T x m x m <code>lambda_param</code> arrays these rules require for <code><a href="../reference/smcs_strong.html">smcs_strong()</a></code>, including a <code>period</code> argument for known periodic (e.g. day-of-week) structure.</li>
+<li>Added a new vignette, “Choosing an Adaptive Betting Strategy: Temporal Dependence and Pathologies”, comparing naive, aGRAPA, ONS-m, and Arnold et al.’s quantile-specific betting rules across structural breaks, autocorrelated noise, near-degenerate bounds, volatility clustering, and closed-testing dilution.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="renamed-0-3-0">Renamed<a class="anchor" aria-label="anchor" href="#renamed-0-3-0"></a></h3>
+<ul><li>
+<code>compare_multiple_forecasts()</code> is renamed to <code><a href="../reference/smcs_compare.html">smcs_compare()</a></code>. This function was never released on CRAN (only available on GitHub as part of unreleased 0.2.0 development), so this is not a breaking change for any CRAN user.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="minor-improvements--fixes-0-3-0">Minor Improvements &amp; Fixes<a class="anchor" aria-label="anchor" href="#minor-improvements--fixes-0-3-0"></a></h3>
+<ul><li>Removed the floor of 1 on the intrinsic time in <code><a href="../reference/cs_bernstein.html">cs_bernstein()</a></code> after verifying it does not cause any numerical issues (as for validity, the floor was a conservative measure in the fist place, so nothing that affects validity).</li>
+</ul></div>
+</div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="seqcomp-020">seqcomp 0.2.0<a class="anchor" aria-label="anchor" href="#seqcomp-020"></a></h2>
 <div class="section level3">
 <h3 id="new-features-0-2-0">New Features<a class="anchor" aria-label="anchor" href="#new-features-0-2-0"></a></h3>
 <ul><li>Introduced Sequential Model Confidence Sets (SMCS) for multi-model evaluations, based on Arnold et al. (2026).</li>
-<li>Added <code><a href="../reference/compare_multiple_forecasts.html">compare_multiple_forecasts()</a></code> as a high-level wrapper to sequentially compare 3 or more forecasters simultaneously.</li>
+<li>Added <code><a href="../reference/smcs_compare.html">smcs_compare()</a></code> as a high-level wrapper to sequentially compare 3 or more forecasters simultaneously.</li>
 <li>Added <code><a href="../reference/smcs_strong.html">smcs_strong()</a></code> and <code><a href="../reference/smcs_weak.html">smcs_weak()</a></code> to construct confidence sets under the strong, uniformly weak, and weak null hypotheses.</li>
 <li>Implemented predictable betting-style e-processes (<code><a href="../reference/eprocess_betting.html">eprocess_betting()</a></code>) and adaptive betting fractions for quantile forecasts (<code><a href="../reference/lambda_betting_quantile.html">lambda_betting_quantile()</a></code>).</li>
 <li>Added <code><a href="../reference/vovk_wang_merge.html">vovk_wang_merge()</a></code> for highly efficient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mi>m</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(m \log m)</annotation></semantics></math> closed-testing e-value merging.</li>

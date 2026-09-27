@@ -4,7 +4,7 @@
 
 - [`compare_forecasts()`](https://alasgarliakbar.github.io/seqcomp/reference/compare_forecasts.md)
   : Compare Two Sequential Forecasters
-- [`compare_multiple_forecasts()`](https://alasgarliakbar.github.io/seqcomp/reference/compare_multiple_forecasts.md)
+- [`smcs_compare()`](https://alasgarliakbar.github.io/seqcomp/reference/smcs_compare.md)
   : Compare Multiple Sequential Forecasters (SMCS)
 
 ## Sequential Model Confidence Sets (SMCS)
@@ -15,8 +15,6 @@
   : Sequential Model Confidence Set (Weak Null)
 - [`vovk_wang_merge()`](https://alasgarliakbar.github.io/seqcomp/reference/vovk_wang_merge.md)
   : Arithmetic-mean closed-testing e-value merge
-- [`build_quantile_betting_arrays()`](https://alasgarliakbar.github.io/seqcomp/reference/build_quantile_betting_arrays.md)
-  : Build 3D Parameter Arrays for Quantile Betting
 
 ## Confidence sequences
 
@@ -34,8 +32,6 @@
   : Sub-exponential mixture e-process (Theorem 3, Choe & Ramdas 2024)
 - [`eprocess_betting()`](https://alasgarliakbar.github.io/seqcomp/reference/eprocess_betting.md)
   : Betting-style e-process for the strong null hypothesis
-- [`lambda_betting_quantile()`](https://alasgarliakbar.github.io/seqcomp/reference/lambda_betting_quantile.md)
-  : Adaptive betting fraction for quantile-forecast strong-null tests
 - [`eprocess_lag()`](https://alasgarliakbar.github.io/seqcomp/reference/eprocess_lag.md)
   : Lag-h e-process for sequential forecast comparison (Propositions 5 &
   6)
@@ -45,6 +41,21 @@
   : Determine rejection times for an e-process output
 - [`predictable_rejections()`](https://alasgarliakbar.github.io/seqcomp/reference/predictable_rejections.md)
   : Summarise predictable bounds e-process
+
+## Adaptive betting
+
+- [`build_quantile_betting_arrays()`](https://alasgarliakbar.github.io/seqcomp/reference/build_quantile_betting_arrays.md)
+  : Build 3D Parameter Arrays for Quantile Betting
+- [`build_agrapa_betting_array()`](https://alasgarliakbar.github.io/seqcomp/reference/build_agrapa_betting_array.md)
+  : Build 3D Parameter Array for aGRAPA Betting
+- [`build_ons_betting_array()`](https://alasgarliakbar.github.io/seqcomp/reference/build_ons_betting_array.md)
+  : Build 3D Parameter Array for ONS-m Betting
+- [`lambda_betting_quantile()`](https://alasgarliakbar.github.io/seqcomp/reference/lambda_betting_quantile.md)
+  : Adaptive betting fraction for quantile-forecast strong-null tests
+- [`lambda_betting_agrapa()`](https://alasgarliakbar.github.io/seqcomp/reference/lambda_betting_agrapa.md)
+  : Approximate GRAPA (aGRAPA) betting fractions for a constant bound
+- [`lambda_betting_ons()`](https://alasgarliakbar.github.io/seqcomp/reference/lambda_betting_ons.md)
+  : Online Newton Step (ONS-m) betting fractions for a constant bound
 
 ## Scoring rules
 

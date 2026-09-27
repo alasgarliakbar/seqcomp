@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">seqcomp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,7 +36,8 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/smcs.html">Comparing Multiple Forecasters with SMCS</a></li>
+<li><a class="dropdown-item" href="articles/adaptive_betting.html">Choosing an Adaptive Betting Strategy: Temporal Dependence and Pathologies</a></li>
+    <li><a class="dropdown-item" href="articles/smcs.html">Comparing Multiple Forecasters with SMCS</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -68,6 +69,7 @@
 <li>Winkler-score tools for one-sided sequential inference with unbounded binary scoring rules.</li>
 <li>Lag-handling utilities for multi-step-ahead forecast evaluation via stream splitting.</li>
 <li>Sequential Model Confidence Sets (SMCS) for evaluating three or more forecasters simultaneously, using closure-principle and joint-confidence- sequence constructions.</li>
+<li>Adaptive betting-fraction rules (aGRAPA, ONS-m) for the SMCS strong null, adapting Waudby-Smith and Ramdas (2024) to a bounded, predictable-bet setting.</li>
 <li>Predictable-bounds tools for settings where score differences are not globally bounded in advance.</li>
 </ul>
 <p>All boundary computations (normal mixture, gamma-exponential mixture, polynomial stitching) are implemented from scratch, with no dependency on the <code>confseq</code> package.</p>
@@ -106,12 +108,12 @@
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">out</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t"</span>, <span class="st">"estimate"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span>, <span class="st">"e_pq"</span>, <span class="st">"e_qp"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;       t estimate      lower     upper    e_pq         e_qp</span></span>
-<span><span class="co">#&gt; 295 295   0.1056 0.07129320 0.1399068 2681618 2.220446e-16</span></span>
-<span><span class="co">#&gt; 296 296   0.1056 0.07140910 0.1397909 2824574 2.220446e-16</span></span>
-<span><span class="co">#&gt; 297 297   0.1056 0.07152422 0.1396758 2975161 2.220446e-16</span></span>
-<span><span class="co">#&gt; 298 298   0.1056 0.07163857 0.1395614 3133784 2.220446e-16</span></span>
-<span><span class="co">#&gt; 299 299   0.1056 0.07175215 0.1394478 3300873 2.220446e-16</span></span>
-<span><span class="co">#&gt; 300 300   0.1056 0.07186498 0.1393350 3476882 2.220446e-16</span></span></code></pre></div>
+<span><span class="co">#&gt; 295 295   0.1056 0.07758913 0.1336109 2681618 2.220446e-16</span></span>
+<span><span class="co">#&gt; 296 296   0.1056 0.07768377 0.1335162 2824574 2.220446e-16</span></span>
+<span><span class="co">#&gt; 297 297   0.1056 0.07777776 0.1334222 2975161 2.220446e-16</span></span>
+<span><span class="co">#&gt; 298 298   0.1056 0.07787112 0.1333289 3133784 2.220446e-16</span></span>
+<span><span class="co">#&gt; 299 299   0.1056 0.07796386 0.1332361 3300873 2.220446e-16</span></span>
+<span><span class="co">#&gt; 300 300   0.1056 0.07805598 0.1331440 3476882 2.220446e-16</span></span></code></pre></div>
 <p>The column <code>estimate</code> is the running mean score difference <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi mathvariant="normal">Δ</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi>t</mi></mfrac><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>t</mi></msubsup><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>S</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>q</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\hat{\Delta}_t =
 \frac{1}{t}\sum_{i=1}^{t}(S(p_i,y_i)-S(q_i,y_i))</annotation></semantics></math>. Positive values favour <code>p</code>; negative values favour <code>q</code>. The columns <code>lower</code> and <code>upper</code> are the empirical Bernstein confidence sequence bounds. The columns <code>e_pq</code> and <code>e_qp</code> are the two one-sided e-process values; the two-sided rejection threshold at level <code>alpha = 0.05</code> is <code>2 / 0.05 = 40</code>.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
@@ -153,16 +155,16 @@
 <div class="section level2">
 <h2 id="comparing-more-than-two-forecasters">Comparing more than two forecasters<a class="anchor" aria-label="anchor" href="#comparing-more-than-two-forecasters"></a>
 </h2>
-<p>For three or more candidate forecasters, use <code><a href="reference/compare_multiple_forecasts.html">compare_multiple_forecasts()</a></code>, which extends the same anytime-valid guarantees to a Sequential Model Confidence Set (SMCS):</p>
+<p>For three or more candidate forecasters, use <code><a href="reference/smcs_compare.html">smcs_compare()</a></code>, which extends the same anytime-valid guarantees to a Sequential Model Confidence Set (SMCS):</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/compare_multiple_forecasts.html">compare_multiple_forecasts</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/smcs_compare.html">smcs_compare</a></span><span class="op">(</span></span>
 <span>  forecasts    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">p1</span>, <span class="va">p2</span>, <span class="va">p3</span><span class="op">)</span>,</span>
 <span>  outcomes     <span class="op">=</span> <span class="va">y</span>,</span>
 <span>  scoring_rule <span class="op">=</span> <span class="st">"brier"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">out</span><span class="op">$</span><span class="va">smcs_strong</span><span class="op">)</span></span></code></pre></div>
-<p>See <a href="https://alasgarliakbar.github.io/seqcomp/articles/smcs.html">the SMCS vignette</a> for the strong and weak notions of superiority, and the closed-testing multiplicity correction. Or, access it locally via <code><a href="articles/smcs.html">vignette("smcs", package = "seqcomp")</a></code>.</p>
+<p>See <a href="https://alasgarliakbar.github.io/seqcomp/articles/smcs.html">the SMCS vignette</a> for the strong and weak notions of superiority, and the closed-testing multiplicity correction. Or, access it locally via <code><a href="articles/smcs.html">vignette("smcs", package = "seqcomp")</a></code>. <code><a href="reference/smcs_strong.html">smcs_strong()</a></code>’s default betting fraction is the conservative fixed rule <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>t</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><msub><mi>c</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\lambda_t = 1/(2c_t)</annotation></semantics></math>; adaptive alternatives (<code><a href="reference/lambda_betting_agrapa.html">lambda_betting_agrapa()</a></code>, <code><a href="reference/lambda_betting_ons.html">lambda_betting_ons()</a></code>) can substantially speed up rejection under autocorrelated or abruptly shifting score differences, at some cost in robustness elsewhere. See <a href="https://alasgarliakbar.github.io/seqcomp/articles/adaptive_betting.html">the adaptive betting vignette</a> for a worked comparison, or <code><a href="articles/adaptive_betting.html">vignette("adaptive_betting", package = "seqcomp")</a></code> locally.</p>
 </div>
 <div class="section level2">
 <h2 id="background">Background<a class="anchor" aria-label="anchor" href="#background"></a>
@@ -192,6 +194,7 @@
 <p>Howard, S. R., Ramdas, A., McAuliffe, J. and Sekhon, J. (2020). Time-uniform Chernoff bounds via nonnegative supermartingales. <em>Probability Surveys</em>, 17, 257–317. <a href="https://doi.org/10.1214/18-PS321" class="external-link uri">https://doi.org/10.1214/18-PS321</a></p>
 <p>Ramdas, A., Grünwald, P., Vovk, V. and Shafer, G. (2023). Game-theoretic statistics and safe anytime-valid inference. <em>Statistical Science</em>, 38(4), 576–601. <a href="https://doi.org/10.1214/23-STS894" class="external-link uri">https://doi.org/10.1214/23-STS894</a></p>
 <p>Waudby-Smith, I., Arbour, D., Sinha, R., Kennedy, E. H. and Ramdas, A. (2024). Time-uniform central limit theory and asymptotic confidence sequences. <em>The Annals of Statistics</em>, 52(6), 2613–2640. <a href="https://doi.org/10.1214/24-AOS2408" class="external-link uri">https://doi.org/10.1214/24-AOS2408</a></p>
+<p>Waudby-Smith, I., Ramdas, A. (2024). Estimating means of bounded random variables by betting. <em>Journal of the Royal Statistical Society Series B: Statistical Methodology</em>, 86(1), 1–27. <a href="https://doi.org/10.1093/jrsssb/qkad009" class="external-link uri">https://doi.org/10.1093/jrsssb/qkad009</a></p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">seqcomp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,7 +34,8 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/smcs.html">Comparing Multiple Forecasters with SMCS</a></li>
+<li><a class="dropdown-item" href="../articles/adaptive_betting.html">Choosing an Adaptive Betting Strategy: Temporal Dependence and Pathologies</a></li>
+    <li><a class="dropdown-item" href="../articles/smcs.html">Comparing Multiple Forecasters with SMCS</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -85,8 +86,8 @@ score difference is</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>δ</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub><mo>=</mo><mi>S</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mi>t</mi></msub><mo>,</mo><msub><mi>y</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>S</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>q</mi><mi>t</mi></msub><mo>,</mo><msub><mi>y</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
 \hat{\delta}_t = S(p_t, y_t) - S(q_t, y_t).
 </annotation></semantics></math></p>
-<p>Positive values favour forecaster <code>p</code>; negative values
-favour forecaster <code>q</code>.</p>
+<p>Positive values favor forecaster <code>p</code>; negative values
+favor forecaster <code>q</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="a-simple-binary-forecasting-example">A simple binary forecasting example<a class="anchor" aria-label="anchor" href="#a-simple-binary-forecasting-example"></a>
@@ -115,9 +116,10 @@ does not.</p>
 <span><span class="co">#&gt; 4 0 0.38 0.5</span></span>
 <span><span class="co">#&gt; 5 1 0.62 0.5</span></span>
 <span><span class="co">#&gt; 6 0 0.38 0.5</span></span></code></pre></div>
-<p>This toy example is deliberately simple. In a real application,
-<code>p</code> and <code>q</code> would come from two forecasting
-models, analysts, or institutions.</p>
+<p>This toy example is deliberately simple and outcome-conditioned. In a
+real application, <code>p</code> and <code>q</code> would come from two
+forecasting models, analysts, or institutions, before observing
+<code>y</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="compare-the-forecasts">Compare the forecasts<a class="anchor" aria-label="anchor" href="#compare-the-forecasts"></a>
@@ -177,9 +179,9 @@ advantage.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="va">cmp</span><span class="op">$</span><span class="va">t</span>, <span class="va">cmp</span><span class="op">$</span><span class="va">upper</span>, lty <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fl">0</span>, col <span class="op">=</span> <span class="st">"gray50"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="seqcomp_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="672"></p>
-<p>If the whole interval lies above zero, the data favour
+<p>If the whole interval lies above zero, the data favor
 <code>p</code>.</p>
-<p>If the whole interval lies below zero, the data favour
+<p>If the whole interval lies below zero, the data favor
 <code>q</code>.</p>
 <p>If the interval still contains zero, the comparison is not yet
 decisive at the chosen level.</p>
@@ -351,6 +353,14 @@ appropriate, use <code><a href="../reference/winkler_compare.html">winkler_compa
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">wcmp</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "winkler_scores" "cs"             "etest_p_worse"  "etest_q_worse" </span></span>
 <span><span class="co">#&gt; [5] "rejections"</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="comparing-more-than-two-forecasters">Comparing more than two forecasters<a class="anchor" aria-label="anchor" href="#comparing-more-than-two-forecasters"></a>
+</h2>
+<p>This vignette covers exactly two forecasters. For three or more, see
+<code><a href="../articles/smcs.html">vignette("smcs", package = "seqcomp")</a></code>, which extends the
+same anytime-valid guarantees to Sequential Model Confidence Sets via
+<code><a href="../reference/smcs_compare.html">smcs_compare()</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="practical-guidance">Practical guidance<a class="anchor" aria-label="anchor" href="#practical-guidance"></a>
