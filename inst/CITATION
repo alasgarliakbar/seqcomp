@@ -3,7 +3,7 @@ bibentry(
   title   = "seqcomp: Sequential Comparison of Probabilistic Forecasts",
   author  = person("Akbar", "Alasgarli"),
   year    = "2026",
-  note    = "R package version 0.2.0.",
+  note    = "R package version 0.3.0.",
   url     = "https://cran.r-project.org/package=seqcomp"
 )
 
